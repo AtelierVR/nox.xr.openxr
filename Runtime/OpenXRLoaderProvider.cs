@@ -5,6 +5,7 @@ using Nox.CCK.Utils;
 using Nox.CCK.XR;
 using Nox.XR.Bindings;
 using Nox.XR.Loaders;
+using Nox.XR.Trackers;
 using UnityEngine.XR.Management;
 using UnityEngine.XR.OpenXR;
 
@@ -13,8 +14,8 @@ namespace Nox.XR.OpenXR {
 	/// Loader OpenXR pour nox.xr.
 	///
 	/// <para>
-	/// Volontairement plus prioritaire que <c>nox.xr.openvr</c> : sur Windows c'est OpenXR qui
-	/// est utilisé, avec OpenVR en repli. Sur Linux, Unity ne fournit pas de loader OpenXR :
+	/// Prioritaire sur <c>nox.xr.openvr</c>, et seul loader accepté sous Windows : nox.xr n'y démarre
+	/// qu'OpenXR, sans repli. Sur Linux, Unity ne fournit pas de loader OpenXR, donc
 	/// <see cref="IsValid"/> renvoie faux et nox.xr bascule sur OpenVR.
 	/// </para>
 	///
@@ -79,6 +80,15 @@ namespace Nox.XR.OpenXR {
 		/// </summary>
 		public IBinding Binding
 			=> _binding;
+
+		/// <summary>
+		/// Trackers du runtime : <c>null</c>, car OpenXR les expose déjà comme devices XR standards, que
+		/// nox.xr lit nativement (repli générique du suivi du corps entier) — inutile de dupliquer la
+		/// même source ici. Un loader ne remonte des trackers que s'il sait les lire mieux que
+		/// l'API XR commune.
+		/// </summary>
+		public ITrackerProvider Trackers
+			=> null;
 
 		/// <summary>Priorité du loader OpenXR (cf. <c>XRManagementLoaderProvider.DefaultPriority</c> = 0).</summary>
 		public const int DefaultPriority = 20;
