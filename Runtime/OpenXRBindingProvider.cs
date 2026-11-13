@@ -56,11 +56,10 @@ namespace Nox.XR.OpenXR {
 			{ XRBinding.FingerRightRing,   new[] { "{Grip}" } },
 			{ XRBinding.FingerRightPinky,  new[] { "{Grip}" } },
 
-			// Unity expose les axes sous leur nom (Primary2DAxis) et pas toujours en usage.
-			{ XRBinding.Move,        new[] { "Primary2DAxis", "{Primary2DAxis}" } },
-			{ XRBinding.Turn,        new[] { "Primary2DAxis", "{Primary2DAxis}" } },
-			{ XRBinding.ScrollLeft,  new[] { "Primary2DAxis", "{Primary2DAxis}" } },
-			{ XRBinding.ScrollRight, new[] { "Primary2DAxis", "{Primary2DAxis}" } },
+			{ XRBinding.Move,        new[] { "{Primary2DAxis}", "Primary2DAxis" } },
+			{ XRBinding.Turn,        new[] { "{Primary2DAxis}", "Primary2DAxis" } },
+			{ XRBinding.ScrollLeft,  new[] { "{Primary2DAxis}", "Primary2DAxis" } },
+			{ XRBinding.ScrollRight, new[] { "{Primary2DAxis}", "Primary2DAxis" } },
 		};
 
 		/// <summary>
