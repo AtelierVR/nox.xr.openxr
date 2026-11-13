@@ -30,7 +30,7 @@ namespace Nox.XR.OpenXR {
 	/// <c>IMod.GetInstances&lt;IXRLoaderProvider&gt;()</c> retrouve ensuite.
 	/// </para>
 	/// </summary>
-	public sealed class OpenXRLoaderProvider : IXRLoaderEditorProvider, IMainModInitializer {
+	public sealed class OpenXRLoaderProvider : XRLoaderProviderBase, IMainModInitializer {
 		/// <summary>Bindings OpenXR, exposés à nox.xr tant que le loader est initialisé.</summary>
 		private OpenXRBindings _binding;
 
@@ -39,6 +39,10 @@ namespace Nox.XR.OpenXR {
 
 		/// <summary><c>true</c> une fois le loader OpenXR démarré par <see cref="Initialize"/>.</summary>
 		private bool _started;
+
+		public OpenXRLoaderProvider()
+			=> Features.Trackers = new OpenXRTrackerProvider();
+
 
 		/// <summary>
 		/// nox.xr s'initialise <b>avant</b> ses mods de loader : son initialiseur client peut donc
@@ -58,37 +62,22 @@ namespace Nox.XR.OpenXR {
 		public void OnDisposeMain() {
 			_binding?.Dispose();
 			_binding = null;
+			Features.Binding = null;
+			Features.Trackers?.Dispose();
+			Features.Trackers = null;
 			_api     = null;
 			XRLoaderEditorRegistry.Unregister(this);
 		}
 
 		/// <summary>
 		/// Crée les bindings dès que l'API est connue. Tant qu'elle ne l'est pas (initialiseur
-		/// principal pas encore appelé), <see cref="Binding"/> reste <c>null</c> : nox.xr lit alors
-		/// des entrées non liées, jusqu'à l'enregistrement par <see cref="OnInitializeMain"/>.
+		/// principal pas encore appelé), <see cref="XRLoaderFeatures.Binding"/> reste <c>null</c> : nox.xr
+		/// lit alors des entrées non liées, jusqu'à l'enregistrement par <see cref="OnInitializeMain"/>.
 		/// </summary>
 		private void EnsureBindings() {
 			if (_binding == null && _api != null)
-				_binding = new OpenXRBindings(_api);
+				Features.Binding = _binding = new OpenXRBindings(_api);
 		}
-
-		/// <summary>
-		/// Bindings du runtime OpenXR : c'est le loader qui les enregistre auprès de nox.keybinding
-		/// à l'initialisation (<see cref="Initialize"/>) et les retire à l'arrêt
-		/// (<see cref="Deinitialize"/>), et qui répond aux lectures. nox.xr ne fait que relayer les
-		/// valeurs.
-		/// </summary>
-		public IBinding Binding
-			=> _binding;
-
-		/// <summary>
-		/// Trackers du runtime : <c>null</c>, car OpenXR les expose déjà comme devices XR standards, que
-		/// nox.xr lit nativement (repli générique du suivi du corps entier) — inutile de dupliquer la
-		/// même source ici. Un loader ne remonte des trackers que s'il sait les lire mieux que
-		/// l'API XR commune.
-		/// </summary>
-		public ITrackerProvider Trackers
-			=> null;
 
 		/// <summary>Priorité du loader OpenXR (cf. <c>XRManagementLoaderProvider.DefaultPriority</c> = 0).</summary>
 		public const int DefaultPriority = 20;
@@ -99,16 +88,16 @@ namespace Nox.XR.OpenXR {
 		/// </summary>
 		public const string DefaultId = "openxr";
 
-		public string Id
+		public override string Id
 			=> DefaultId;
 
-		public int Priority
+		public override int Priority
 			=> DefaultPriority;
 
-		public bool IsSupported(Platform platform)
+		public override bool IsSupported(Platform platform)
 			=> IsPlatformSupported(platform);
 
-		public XRLoader Loader
+		public override XRLoader Loader
 			=> XRLoaderAssets.Find<OpenXRLoader>();
 
 		/// <summary>
@@ -121,7 +110,7 @@ namespace Nox.XR.OpenXR {
 				// ce provider s'efface (`StartAsync<OpenXRLoader>()` échouerait de toute façon).
 				&& XRManagementLoader.HasLoader<OpenXRLoader>();
 
-		public bool IsValid
+		public override bool IsValid
 			=> IsAvailable;
 
 		/// <summary>
@@ -144,7 +133,10 @@ namespace Nox.XR.OpenXR {
 		/// enregistré — un binding qu'on ne peut pas lire n'a rien à faire dans la liste.
 		/// </para>
 		/// </summary>
-		public async UniTask<bool> Initialize() {
+		public override async UniTask<bool> Initialize() {
+			if (Features.Trackers == null)
+				Features.Trackers = new OpenXRTrackerProvider();
+
 			if (!await XRManagementLoader.StartAsync<OpenXRLoader>())
 				return false;
 
@@ -166,10 +158,12 @@ namespace Nox.XR.OpenXR {
 		/// Arrête OpenXR, puis retire nos bindings : ils pointent sur des actions liées aux devices
 		/// que XR Plug-in Management vient de détruire.
 		/// </summary>
-		public async UniTask Deinitialize() {
+		public override async UniTask Deinitialize() {
 			_started = false;
 			await XRManagementLoader.Stop();
 			_binding?.Deinitialize();
+			Features.Trackers?.Dispose();
+			Features.Trackers = null;
 		}
 	}
 }

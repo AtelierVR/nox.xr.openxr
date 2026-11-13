@@ -44,12 +44,22 @@
       "id": "com.unity.modules.vr",
       "type": "depends",
       "register": "upm+com.unity.modules.vr@1.0.0"
+    },
+    {
+      "id": "keybinding",
+      "type": "recommends",
+      "version": ">=1.0.0",
+      "register": "git+https://github.com/AtelierVR/nox.keybinding.git"
     }
   ],
   "constraints": [
     {
       "type": "after",
       "id": "xr"
+    },
+    {
+      "type": "after",
+      "id": "keybinding"
     }
   ],
   "entrypoints": {

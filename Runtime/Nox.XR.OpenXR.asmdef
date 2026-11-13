@@ -3,12 +3,15 @@
   "rootNamespace": "",
   "references": [
     "Nox.CCK",
+    "Nox.CCK.Entities",
     "Nox.CCK.XR",
     "UniTask",
     "Nox.XR",
+    "Nox.XR.Calibration",
     "Nox.KeyBinding",
     "Unity.XR.Management",
     "Unity.XR.OpenXR",
+    "Unity.XR.CoreUtils",
     "Unity.InputSystem"
   ],
   "includePlatforms": [],
