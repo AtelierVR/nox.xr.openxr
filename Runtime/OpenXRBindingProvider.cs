@@ -44,13 +44,13 @@ namespace Nox.XR.OpenXR {
 			{ XRBinding.PressLeft,      new[] { "{Trigger}" } },
 			{ XRBinding.PressRight,     new[] { "{Trigger}" } },
 
-			{ XRBinding.FingerLeftThumb,  new[] { "{PrimaryTouch}", "{Thumbrest}" } },
+			{ XRBinding.FingerLeftThumb,  new[] { "{Thumbrest}", "{Primary2DAxisTouch}", "{PrimaryTouch}" } },
 			{ XRBinding.FingerLeftIndex,  new[] { "{Trigger}" } },
 			{ XRBinding.FingerLeftMiddle, new[] { "{Grip}" } },
 			{ XRBinding.FingerLeftRing,   new[] { "{Grip}" } },
 			{ XRBinding.FingerLeftPinky,  new[] { "{Grip}" } },
 
-			{ XRBinding.FingerRightThumb,  new[] { "{PrimaryTouch}", "{Thumbrest}" } },
+			{ XRBinding.FingerRightThumb,  new[] { "{Thumbrest}", "{Primary2DAxisTouch}", "{PrimaryTouch}" } },
 			{ XRBinding.FingerRightIndex,  new[] { "{Trigger}" } },
 			{ XRBinding.FingerRightMiddle, new[] { "{Grip}" } },
 			{ XRBinding.FingerRightRing,   new[] { "{Grip}" } },
