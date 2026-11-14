@@ -61,8 +61,15 @@ namespace Nox.XR.OpenXR {
 		public void Deinitialize() {
 			var manager = Manager;
 			if (manager != null)
-				foreach (var handle in _handles.Values)
-					manager.RemoveKeyBinding(handle.GetId(), handle.GetCategory());
+				foreach (var handle in _handles.Values) {
+					if (handle.GetListenerCount() > 0)
+						continue;
+
+					handle.GetAction()?.Disable();
+
+					if (manager.HasKeyBinding(handle.GetId(), handle.GetCategory()))
+						manager.RemoveKeyBinding(handle.GetId(), handle.GetCategory());
+				}
 
 			_handles.Clear();
 			_bindings.Clear();
