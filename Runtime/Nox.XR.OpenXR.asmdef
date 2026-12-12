@@ -12,8 +12,7 @@
     "Unity.XR.Management",
     "Unity.XR.OpenXR",
     "Unity.XR.CoreUtils",
-    "Unity.InputSystem"
-  ],
+    "Unity.InputSystem"],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,
